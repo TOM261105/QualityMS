@@ -9129,3 +9129,20 @@ body.home-page .hero-logo {
     row-gap: 40px !important;
   }
 }
+
+/* FORMULARIO CLIENTIFY */
+
+.clientify-form-container {
+  width: 100%;
+  max-width: 100%;
+  min-height: 300px;
+  margin: 0 auto;
+}
+
+/* SOLO TELÉFONO */
+@media (max-width: 640px) {
+  .clientify-form-container {
+    width: 100%;
+    min-height: 0;
+  }
+}

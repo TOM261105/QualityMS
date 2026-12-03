@@ -1,3 +1,4 @@
+
 /* ── PÁGINA INDIVIDUAL DE PRODUCTO ───────────────────────── */
 
 const singleProductContainer = document.getElementById("singleProductContainer");
@@ -349,30 +350,50 @@ function setMetaContent(selector, value) {
 
 /* ── LINK PARA COMPARTIR PRODUCTO CON PREVIEW DE WHATSAPP ─── */
 
+// Si existe la ficha /productos/HANDLE.html, WhatsApp recibe la foto real.
+// Si todavía no se generó, se comparte producto.html?handle=... para evitar 404.
+// La comprobación se hace AL CARGAR el producto, antes de que el usuario pulse compartir.
+const qmsPreviewAvailability = new Map();
+
 function getProductShareUrl(product) {
-  // Una sola página dinámica para todos los productos, incluidos los nuevos.
   const url = new URL("https://qualityms.com.mx/producto.html");
   const handle = String(product?.handle || "").trim();
   const id = String(product?.id || "").trim();
 
-  if (handle) {
-    url.searchParams.set("handle", handle);
-  } else if (id) {
-    url.searchParams.set("id", id);
-  } else {
-    // Si faltan los datos del producto, conserva los parámetros actuales.
-    const currentParams = new URLSearchParams(window.location.search);
-    const currentHandle = currentParams.get("handle");
-    const currentId = currentParams.get("id");
+  const currentParams = new URLSearchParams(window.location.search);
+  const currentHandle = currentParams.get("handle");
+  const currentId = currentParams.get("id");
+  const finalHandle = handle || currentHandle;
 
-    if (currentHandle) {
-      url.searchParams.set("handle", currentHandle);
-    } else if (currentId) {
-      url.searchParams.set("id", currentId);
-    }
+  // Solo compartir HTML individuales cuando la comprobación devolvió HTTP 200.
+  if (finalHandle && qmsPreviewAvailability.get(finalHandle) === true) {
+    return `https://qualityms.com.mx/productos/${encodeURIComponent(finalHandle)}.html`;
+  }
+
+  if (finalHandle) {
+    url.searchParams.set("handle", finalHandle);
+  } else if (id || currentId) {
+    url.searchParams.set("id", id || currentId);
   }
 
   return url.toString();
+}
+
+function checkProductPreviewExists(product) {
+  const handle = String(product?.handle || "").trim();
+  if (!handle || qmsPreviewAvailability.has(handle)) return;
+
+  // null = comprobando, true = publicada, false = pendiente de generar.
+  qmsPreviewAvailability.set(handle, null);
+  const previewUrl = `https://qualityms.com.mx/productos/${encodeURIComponent(handle)}.html`;
+
+  fetch(previewUrl, { method: "HEAD", cache: "no-store" })
+    .then(response => {
+      qmsPreviewAvailability.set(handle, response.ok);
+    })
+    .catch(() => {
+      qmsPreviewAvailability.set(handle, false);
+    });
 }
 
 function updateProductMetaTags(product) {
@@ -553,6 +574,7 @@ function renderSingleProduct(originalProduct) {
   const product = getTranslatedSingleProduct(originalProduct);
 
   selectedSingleProduct = product;
+  checkProductPreviewExists(product);
   updateProductMetaTags(product);
 
   const cleanTitle = escapeHTML(product.title || getProductText("Producto médico", "Medical product"));

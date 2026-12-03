@@ -350,19 +350,29 @@ function setMetaContent(selector, value) {
 /* ── LINK PARA COMPARTIR PRODUCTO CON PREVIEW DE WHATSAPP ─── */
 
 function getProductShareUrl(product) {
-  const handle = product && product.handle ? String(product.handle).trim() : "";
+  // Una sola página dinámica para todos los productos, incluidos los nuevos.
+  const url = new URL("https://qualityms.com.mx/producto.html");
+  const handle = String(product?.handle || "").trim();
+  const id = String(product?.id || "").trim();
 
-  if (!handle) {
-    const url = new URL(window.location.href);
-    url.search = "";
-    url.hash = "";
-    return url.toString();
+  if (handle) {
+    url.searchParams.set("handle", handle);
+  } else if (id) {
+    url.searchParams.set("id", id);
+  } else {
+    // Si faltan los datos del producto, conserva los parámetros actuales.
+    const currentParams = new URLSearchParams(window.location.search);
+    const currentHandle = currentParams.get("handle");
+    const currentId = currentParams.get("id");
+
+    if (currentHandle) {
+      url.searchParams.set("handle", currentHandle);
+    } else if (currentId) {
+      url.searchParams.set("id", currentId);
+    }
   }
 
-  const isGithubPages = window.location.hostname.includes("github.io");
-  const basePath = isGithubPages ? "/QualityMS" : "";
-
-  return `${window.location.origin}${basePath}/productos/${encodeURIComponent(handle)}.html`;
+  return url.toString();
 }
 
 function updateProductMetaTags(product) {

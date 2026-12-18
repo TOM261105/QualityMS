@@ -161,14 +161,30 @@
     </div>
   </div>
 
-  <!-- HERO -->
-  <section class="hero" aria-label="Quality Medical Service 20 años">
-    <img 
-      src="assets/IMAGENHEROQMS.webp" 
-      alt="Quality Medical Service 20 años"
-      class="hero-image"
-    >
+  
+  <!-- HERO RESPONSIVE -->
+  <section class="hero" aria-label="Quality Medical Service">
+
+    <picture class="hero-picture">
+
+      <!-- HERO VERTICAL PARA TELÉFONOS -->
+      <source
+        media="(max-width: 640px)"
+        srcset="assets/IMAGENHEROQMSVERTICALxmas.webp"
+      >
+
+      <!-- HERO HORIZONTAL PARA COMPUTADORAS -->
+      <img
+        src="assets/IMAGENHEROQMSxmas.webp"
+        alt="Quality Medical Service"
+        class="hero-image"
+        fetchpriority="high"
+      >
+
+    </picture>
+
   </section>
+
 
   <!-- ══ CARRUSEL DE PROMOCIONES ════════════════════════════ -->
   <section class="promos-section">
